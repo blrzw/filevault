@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultShare — 50 GB Permanent Cloud Vault</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & Plus Jakarta Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 3px 0 rgba(0, 0, 0, 0.02)',
+            'elevated': '0 12px 32px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #FAFAFA;
+      --bg-surface: #FFFFFF;
+      --border-hairline: #E5E7EB;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+    }
+
+    html.dark {
+      --bg-canvas: #0B0C0E;
+      --bg-surface: #121418;
+      --border-hairline: #22252C;
+      --text-primary: #F3F4F6;
+      --text-secondary: #9CA3AF;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drop-zone-active {
+      border-color: #2563EB !important;
+      background-color: rgba(37, 99, 235, 0.04) !important;
+      transform: scale(0.997);
+    }
+
+    /* Custom ultra-clean scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500/15 selection:text-blue-600 dark:selection:text-blue-400">
+
+  <!-- Streamlined Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-[#121418]/85 backdrop-blur-xl border-b border-[#E5E7EB] dark:border-[#22252C] transition-colors">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Brand Mark + 50 GB Pill -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-[#111827] dark:bg-white text-white dark:text-[#111827] flex items-center justify-center shadow-subtle shrink-0">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+        </div>
+        <span class="font-display font-semibold text-[15px] tracking-tight text-[#111827] dark:text-white truncate">
+          VaultShare
+        </span>
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F3F4F6] dark:bg-[#1C1F26] text-[#4B5563] dark:text-[#9CA3AF] border border-[#E5E7EB] dark:border-[#2A2E37] tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          50 GB Permanent Vault
+        </span>
+      </div>
+
+      <!-- Segmented Role Switcher: My Vault (Owner) vs Friend View (Public) -->
+      <div class="flex items-center bg-[#F3F4F6] dark:bg-[#1A1D24] p-1 rounded-xl border border-[#E5E7EB] dark:border-[#262A33]">
+        <button id="btnOwnerView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white dark:bg-[#262A34] text-[#111827] dark:text-white shadow-subtle">
+          My Vault <span class="hidden sm:inline text-[#6B7280] dark:text-[#9CA3AF] font-normal">(Owner)</span>
+        </button>
+        <button id="btnFriendView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white">
+          Friend View <span class="hidden sm:inline opacity-75 font-normal">(Public)</span>
+        </button>
+      </div>
+
+      <!-- Right Actions: Theme Toggle & Share Link -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnThemeToggle" type="button" title="Toggle appearance" class="p-2 rounded-xl border border-[#E5E7EB] dark:border-[#262A33] bg-white dark:bg-[#161920] text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F9FAFB] dark:hover:bg-[#1E222B] transition-colors">
+          <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+
+        <button id="btnShareLink" type="button" class="px-3.5 py-2 rounded-xl bg-[#111827] dark:bg-white hover:bg-[#1F2937] dark:hover:bg-gray-100 text-white dark:text-[#111827] text-xs font-medium transition-all shadow-subtle flex items-center gap-1.5">
+          <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+          <span>Share Link</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Friend View Sub-banner (Visible only in Public Friend Mode) -->
+  <div id="friendBanner" class="hidden bg-blue-50/70 dark:bg-blue-950/30 border-b border-blue-200/60 dark:border-blue-900/50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3 text-xs text-blue-950 dark:text-blue-200">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+        <span>You are viewing this vault as a guest. All stored files stay permanently and can be previewed or downloaded freely.</span>
+      </div>
+      <button id="btnExitFriend" type="button" class="font-medium text-blue-600 dark:text-blue-400 hover:underline shrink-0">
+        Back to Owner Mode
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Spacious Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8">
+
+    <!-- Compact, Elegant 50 GB Storage Bar Card -->
+    <section class="bg-white dark:bg-[#121418] border border-[#E5E7EB] dark:border-[#22252C] rounded-2xl p-5 sm:px-6 sm:py-5 shadow-subtle space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5">
+          <span id="storageLabel" class="font-semibold text-sm text-[#111827] dark:text-white tabular-nums">
+            0.00 GB of 50.00 GB used
+          </span>
+          <span id="storagePercentBadge" class="px-2 py-0.5 rounded-md bg-[#F3F4F6] dark:bg-[#1C1F26] text-[#6B7280] dark:text-[#9CA3AF] font-medium tabular-nums">
+            0.0%
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[#6B7280] dark:text-[#9CA3AF]">
+          <i data-lucide="infinity" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <span>Never Expires • Permanent Storage</span>
+        </div>
+      </div>
+
+      <div class="w-full h-2 bg-[#F3F4F6] dark:bg-[#1C1F26] rounded-full overflow-hidden">
+        <div id="storageBar" class="h-full bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-500 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- Airy Drag-and-Drop Upload Zone (Owner Mode Only) -->
+    <section id="uploadSection" class="space-y-3">
+      <div id="dropZone" class="group relative rounded-2xl border border-dashed border-[#D1D5DB] dark:border-[#2E333D] hover:border-blue-500 dark:hover:border-blue-500 bg-white dark:bg-[#121418] hover:bg-blue-50/20 dark:hover:bg-blue-950/10 px-6 py-10 sm:py-12 text-center transition-all duration-200 cursor-pointer shadow-subtle">
+        <input type="file" id="fileInput" multiple class="hidden" />
+
+        <div class="max-w-md mx-auto flex flex-col items-center">
+          <div class="w-11 h-11 rounded-2xl bg-[#F9FAFB] dark:bg-[#1A1D24] border border-[#E5E7EB] dark:border-[#262A33] group-hover:border-blue-200 dark:group-hover:border-blue-800 group-hover:bg-blue-50 dark:group-hover:bg-blue-950/40 text-[#6B7280] dark:text-[#9CA3AF] group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center justify-center mb-4 transition-all">
+            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+          </div>
+
+          <p class="text-sm font-medium text-[#111827] dark:text-white">
+            Drag & drop files or folders here, or <span class="text-blue-600 dark:text-blue-400 underline underline-offset-4 decoration-blue-600/40">browse</span>
+          </p>
+          <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1.5 leading-relaxed">
+            Upload multiple files up to 50.00 GB total. Persisted permanently for anyone with your link.
+          </p>
+
+          <!-- Quiet + Simulate Large GB File Pill Menu -->
+          <div class="relative mt-5" id="simWrapper">
+            <button id="btnSimToggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F9FAFB] dark:bg-[#1A1D24] hover:bg-[#F3F4F6] dark:hover:bg-[#222630] text-[#4B5563] dark:text-[#9CA3AF] border border-[#E5E7EB] dark:border-[#2A2E37] transition-colors">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
+              <span>Simulate Large GB File</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+            </button>
+
+            <div id="simMenu" class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-64 rounded-2xl bg-white dark:bg-[#161920] border border-[#E5E7EB] dark:border-[#282C36] shadow-elevated py-1.5 z-20 text-left">
+              <div class="px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                Test Multi-GB Quota
+              </div>
+              <button type="button" data-name="4K_Cinema_Master.mp4" data-gb="4.20" data-type="video/mp4" class="sim-item w-full px-3.5 py-2 text-xs text-[#111827] dark:text-gray-100 hover:bg-[#F9FAFB] dark:hover:bg-[#1F232D] flex items-center justify-between transition-colors">
+                <span class="truncate pr-2 font-medium">4K_Cinema_Master.mp4</span>
+                <span class="text-[#6B7280] dark:text-[#9CA3AF] tabular-nums shrink-0">4.20 GB</span>
+              </button>
+              <button type="button" data-name="Project_Archive_2026.zip" data-gb="12.50" data-type="application/zip" class="sim-item w-full px-3.5 py-2 text-xs text-[#111827] dark:text-gray-100 hover:bg-[#F9FAFB] dark:hover:bg-[#1F232D] flex items-center justify-between transition-colors">
+                <span class="truncate pr-2 font-medium">Project_Archive_2026.zip</span>
+                <span class="text-[#6B7280] dark:text-[#9CA3AF] tabular-nums shrink-0">12.50 GB</span>
+              </button>
+              <button type="button" data-name="Game_Build_v1.4.iso" data-gb="8.80" data-type="application/x-iso9660-image" class="sim-item w-full px-3.5 py-2 text-xs text-[#111827] dark:text-gray-100 hover:bg-[#F9FAFB] dark:hover:bg-[#1F232D] flex items-center justify-between transition-colors">
+                <span class="truncate pr-2 font-medium">Game_Build_v1.4.iso</span>
+                <span class="text-[#6B7280] dark:text-[#9CA3AF] tabular-nums shrink-0">8.80 GB</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Upload Progress Rows -->
+      <div id="uploadQueue" class="hidden space-y-2"></div>
+    </section>
+
+    <!-- Vault Files Explorer Section -->
+    <section class="space-y-4">
+      
+      <!-- Filter Pills, Search Input, and List/Grid View Toggle -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Category Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" id="categoryTabs">
+          <button data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-[#111827] dark:bg-white text-white dark:text-[#111827] transition-all shrink-0">
+            All
+          </button>
+          <button data-cat="documents" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1A1D24] transition-all shrink-0">
+            Documents
+          </button>
+          <button data-cat="media" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1A1D24] transition-all shrink-0">
+            Media
+          </button>
+          <button data-cat="archives" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1A1D24] transition-all shrink-0">
+            Archives
+          </button>
+        </div>
+
+        <!-- Search & View Mode Controls -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-60">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search files..." class="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-white dark:bg-[#121418] border border-[#E5E7EB] dark:border-[#22252C] text-xs text-[#111827] dark:text-white placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500 transition-colors" />
+          </div>
+
+          <!-- List / Grid Segmented Toggle -->
+          <div class="flex items-center bg-[#F3F4F6] dark:bg-[#1A1D24] p-0.5 rounded-xl border border-[#E5E7EB] dark:border-[#262A33] shrink-0">
+            <button id="btnListView" type="button" title="List view" class="p-1.5 rounded-lg bg-white dark:bg-[#262A34] text-[#111827] dark:text-white shadow-subtle transition-all">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="btnGridView" type="button" title="Grid view" class="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white transition-all">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crisp List View Container -->
+      <div id="fileTableWrapper" class="hidden bg-white dark:bg-[#121418] border border-[#E5E7EB] dark:border-[#22252C] rounded-2xl overflow-hidden shadow-subtle">
+        <div class="hidden sm:grid sm:grid-cols-12 gap-4 px-5 py-3 bg-[#FAFAFA] dark:bg-[#161920] border-b border-[#E5E7EB] dark:border-[#22252C] text-[11px] font-medium uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">
+          <div class="col-span-5">Name</div>
+          <div class="col-span-2">Size</div>
+          <div class="col-span-2">Uploaded</div>
+          <div class="col-span-1">Status</div>
+          <div class="col-span-2 text-right">Actions</div>
+        </div>
+        <div id="fileRowsContainer" class="divide-y divide-[#E5E7EB] dark:divide-[#22252C]"></div>
+      </div>
+
+      <!-- Clean Grid View Container -->
+      <div id="fileGridWrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white dark:bg-[#121418] border border-[#E5E7EB] dark:border-[#22252C] rounded-2xl py-16 px-6 text-center shadow-subtle">
+        <div class="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1D24] text-[#6B7280] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="folder-open" class="w-5 h-5"></i>
+        </div>
+        <p id="emptyTitle" class="text-sm font-medium text-[#111827] dark:text-white">No files in this vault yet</p>
+        <p id="emptySubtitle" class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1 max-w-xs mx-auto">
+          Drag and drop files above to store them permanently and share with your friends.
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Lightweight File Preview Modal -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#262A33] rounded-2xl max-w-2xl w-full overflow-hidden shadow-elevated">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-[#E5E7EB] dark:border-[#22252C] flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h3 id="previewFileName" class="text-sm font-semibold text-[#111827] dark:text-white truncate">File Preview</h3>
+          <p id="previewFileMeta" class="text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums mt-0.5">0 KB</p>
+        </div>
+        <button id="btnClosePreview" type="button" class="p-1.5 rounded-xl text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div id="previewContent" class="p-6 bg-[#FAFAFA] dark:bg-[#0D0F13] min-h-[240px] max-h-[62vh] overflow-auto flex items-center justify-center">
+        <!-- Injected Preview -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-[#E5E7EB] dark:border-[#22252C] bg-white dark:bg-[#14171D] flex items-center justify-between gap-3">
+        <span class="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Permanent • Never Expires
+        </span>
+        <button id="btnModalDownload" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 shadow-subtle">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download File</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="px-4 py-2.5 rounded-full bg-[#111827] dark:bg-white text-white dark:text-[#111827] text-xs font-medium shadow-elevated flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 dark:bg-emerald-600"></span>
+      <span id="toastText">Share link copied</span>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------
+    // Configuration & State
+    // ---------------------------------------------------------
+    const MAX_BYTES = 50 * 1024 * 1024 * 1024; // 50.00 GB
+    const META_STORAGE_KEY = 'vaultshare_refined_meta_v2';
+    const SEED_FLAG_KEY = 'vaultshare_seeded_v2';
+    const THEME_STORAGE_KEY = 'vaultshare_theme_v2';
+    const DB_NAME = 'VaultShareRefinedDB';
+    const DB_STORE = 'blobs';
+
+    let files = [];
+    let currentCategory = 'all';
+    let searchQuery = '';
+    let viewMode = 'list'; // 'list' | 'grid'
+    let isFriendMode = new URLSearchParams(window.location.search).get('mode') === 'friend';
+    let previewTargetFile = null;
+    let toastTimeout = null;
+    const thumbnailUrlCache = new Map();
+
+    // ---------------------------------------------------------
+    // IndexedDB & LocalStorage Persistence
+    // ---------------------------------------------------------
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBlob(id, blob) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put({ id, blob });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function loadBlob(id) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function removeBlob(id) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    function persistMetadata() {
+      try {
+        localStorage.setItem(META_STORAGE_KEY, JSON.stringify(files));
+      } catch (err) {
+        console.warn('Metadata persistence warning:', err);
+      }
+    }
+
+    function loadMetadata() {
+      try {
+        const raw = localStorage.getItem(META_STORAGE_KEY);
+        files = raw ? JSON.parse(raw) : [];
+      } catch {
+        files = [];
+      }
+    }
+
+    // Seed tasteful initial files on first-ever visit
+    async function seedInitialSampleFiles() {
+      if (localStorage.getItem(SEED_FLAG_KEY)) return;
+
+      const readmeText = [
+        '# Welcome to VaultShare (50 GB Permanent Vault)',
+        '',
+        'Your files are stored persistently in this vault and never expire.',
+        '• Drag and drop multiple files or folders anytime.',
+        '• Use "+ Simulate Large GB File" to test multi-gigabyte uploads.',
+        '• Click "Share Link" or toggle "Friend View" to preview public access.'
+      ].join('\n');
+
+      const readmeBlob = new Blob([readmeText], { type: 'text/markdown' });
+
+      // Generate a crisp architectural SVG preview card as a PNG/SVG image blob
+      const svgArt = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#EFF6FF"/>
+            <stop offset="100%" stop-color="#DBEAFE"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#g)"/>
+        <rect x="64" y="64" width="672" height="372" rx="24" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+        <circle cx="136" cy="136" r="24" fill="#2563EB"/>
+        <rect x="180" y="122" width="220" height="12" rx="6" fill="#1E3A8A"/>
+        <rect x="180" y="144" width="140" height="8" rx="4" fill="#93C5FD"/>
+        <rect x="112" y="204" width="576" height="176" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+        <text x="400" y="298" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1E293B" text-anchor="middle">Design_System_Specs_2026.svg</text>
+      </svg>`;
+      const svgBlob = new Blob([svgArt], { type: 'image/svg+xml' });
+
+      const archiveBlob = new Blob(
+        ['VaultShare Sample Archive — Brand_Assets_Pack.zip (1.45 GB)'],
+        { type: 'application/zip' }
+      );
+
+      const samples = [
+        {
+          id: 'vs_sample_1',
+          name: 'VaultShare_Welcome_Guide.md',
+          size: readmeBlob.size,
+          type: 'text/markdown',
+          category: 'documents',
+          uploadedAt: Date.now() - 86400000 * 2,
+          isSimulated: false,
+          blob: readmeBlob
+        },
+        {
+          id: 'vs_sample_2',
+          name: 'Design_System_Specs_2026.svg',
+          size: 4820400, // 4.6 MB
+          type: 'image/svg+xml',
+          category: 'media',
+          uploadedAt: Date.now() - 86400000,
+          isSimulated: false,
+          blob: svgBlob
+        },
+        {
+          id: 'vs_sample_3',
+          name: 'Brand_Assets_Pack.zip',
+          size: Math.round(1.45 * 1024 * 1024 * 1024), // 1.45 GB
+          type: 'application/zip',
+          category: 'archives',
+          uploadedAt: Date.now() - 3600000 * 5,
+          isSimulated: true,
+          blob: archiveBlob
+        }
+      ];
+
+      for (const s of samples) {
+        await saveBlob(s.id, s.blob);
+        const { blob, ...meta } = s;
+        files.push(meta);
+      }
+
+      persistMetadata();
+      localStorage.setItem(SEED_FLAG_KEY, '1');
+    }
+
+    // ---------------------------------------------------------
+    // Formatting & Classification Helpers
+    // ---------------------------------------------------------
+    function formatSize(bytes) {
+      if (bytes === 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      const val = bytes / Math.pow(1024, i);
+      return `${val.toFixed(i >= 3 ? 2 : 1)} ${units[i]}`;
+    }
+
+    function formatUsedGB(bytes) {
+      return (bytes / (1024 * 1024 * 1024)).toFixed(2);
+    }
+
+    function formatDate(ts) {
+      return new Date(ts).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function classifyFile(name, mime) {
+      const ext = name.split('.').pop().toLowerCase();
+      if (
+        mime.startsWith('image/') ||
+        mime.startsWith('video/') ||
+        mime.startsWith('audio/') ||
+        ['mp4', 'mov', 'webm', 'mkv', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'mp3', 'wav'].includes(ext)
+      ) {
+        return 'media';
+      }
+      if (
+        mime.includes('zip') ||
+        mime.includes('tar') ||
+        mime.includes('gzip') ||
+        mime.includes('iso') ||
+        ['zip', 'rar', '7z', 'tar', 'gz', 'iso', 'dmg'].includes(ext)
+      ) {
+        return 'archives';
+      }
+      return 'documents';
+    }
+
+    function getFileBadge(category, name) {
+      const ext = name.includes('.') ? name.split('.').pop().toUpperCase().slice(0, 4) : 'FILE';
+      if (category === 'media') {
+        return {
+          icon: 'film',
+          ext,
+          badgeClass: 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border-blue-200/70 dark:border-blue-800/50'
+        };
+      }
+      if (category === 'archives') {
+        return {
+          icon: 'archive',
+          ext,
+          badgeClass: 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200/70 dark:border-amber-800/50'
+        };
+      }
+      return {
+        icon: 'file-text',
+        ext,
+        badgeClass: 'bg-[#F3F4F6] dark:bg-[#1C1F26] text-[#4B5563] dark:text-[#9CA3AF] border-[#E5E7EB] dark:border-[#2A2E37]'
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message) {
+      const toastEl = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    function copyToClipboard(text, message) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch {
+        showToast('Unable to copy link');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // ---------------------------------------------------------
+    // Core File Operations: Upload, Download, Preview, Delete
+    // ---------------------------------------------------------
+    function totalUsedBytes() {
+      return files.reduce((sum, f) => sum + (f.size || 0), 0);
+    }
+
+    async function processUploads(incomingFiles) {
+      if (!incomingFiles || incomingFiles.length === 0) return;
+
+      const list = Array.from(incomingFiles);
+      const incomingTotal = list.reduce((sum, f) => sum + f.size, 0);
+
+      if (totalUsedBytes() + incomingTotal > MAX_BYTES) {
+        showToast('Storage quota exceeded (50.00 GB limit)');
+        return;
+      }
+
+      const queueEl = document.getElementById('uploadQueue');
+      queueEl.classList.remove('hidden');
+
+      for (const item of list) {
+        const id = 'vs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const category = classifyFile(item.name, item.type || '');
+
+        const row = document.createElement('div');
+        row.className = 'bg-white dark:bg-[#121418] border border-[#E5E7EB] dark:border-[#22252C] rounded-xl px-4 py-3 flex items-center justify-between gap-4 shadow-subtle';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium text-[#111827] dark:text-white truncate pr-2">${escapeHtml(item.name)}</span>
+              <span class="text-[#6B7280] dark:text-[#9CA3AF] tabular-nums shrink-0 pct-label">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-[#F3F4F6] dark:bg-[#1C1F26] rounded-full overflow-hidden">
+              <div class="pct-bar h-full bg-blue-600 rounded-full transition-all duration-100" style="width: 8%"></div>
+            </div>
+          </div>
+          <span class="text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums shrink-0">${formatSize(item.size)}</span>
+        `;
+        queueEl.appendChild(row);
+
+        const bar = row.querySelector('.pct-bar');
+        const label = row.querySelector('.pct-label');
+
+        await new Promise((resolve) => {
+          let pct = 18;
+          const timer = setInterval(() => {
+            pct += Math.floor(Math.random() * 28) + 22;
+            if (pct >= 100) {
+              bar.style.width = '100%';
+              label.textContent = '100%';
+              clearInterval(timer);
+              resolve();
+            } else {
+              bar.style.width = pct + '%';
+              label.textContent = pct + '%';
+            }
+          }, 65);
+        });
+
+        const blobToStore = item.blob || item;
+        await saveBlob(id, blobToStore);
+
+        files.unshift({
+          id,
+          name: item.name,
+          size: item.size,
+          type: item.type || 'application/octet-stream',
+          category,
+          uploadedAt: Date.now(),
+          isSimulated: Boolean(item.isSimulated)
+        });
+
+        persistMetadata();
+        render();
+
+        setTimeout(() => {
+          row.remove();
+          if (queueEl.children.length === 0) {
+            queueEl.classList.add('hidden');
+          }
+        }, 280);
+      }
+
+      showToast(list.length === 1 ? 'File saved to permanent vault' : `${list.length} files saved to permanent vault`);
+    }
+
+    async function triggerDownload(id) {
+      const meta = files.find((f) => f.id === id);
+      if (!meta) return;
+
+      let blob = await loadBlob(id);
+      if (!blob) {
+        blob = new Blob(
+          [`VaultShare Permanent File: ${meta.name}\nSize: ${formatSize(meta.size)}\nStatus: Permanent Storage`],
+          { type: meta.type || 'application/octet-stream' }
+        );
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = meta.name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(`Downloading ${meta.name}`);
+    }
+
+    async function openPreview(id) {
+      const meta = files.find((f) => f.id === id);
+      if (!meta) return;
+      previewTargetFile = meta;
+
+      document.getElementById('previewFileName').textContent = meta.name;
+      document.getElementById('previewFileMeta').textContent = `${formatSize(meta.size)} • Uploaded ${formatDate(meta.uploadedAt)}`;
+      const contentEl = document.getElementById('previewContent');
+      contentEl.innerHTML = `<span class="text-xs text-[#6B7280] dark:text-[#9CA3AF]">Loading preview...</span>`;
+      document.getElementById('previewModal').classList.remove('hidden');
+
+      const blob = await loadBlob(id);
+      if (blob && !meta.isSimulated) {
+        const url = URL.createObjectURL(blob);
+        if (meta.type.startsWith('image/')) {
+          contentEl.innerHTML = `<img src="${url}" alt="${escapeHtml(meta.name)}" class="max-h-[52vh] rounded-xl object-contain shadow-subtle" />`;
+          return;
+        }
+        if (meta.type.startsWith('video/')) {
+          contentEl.innerHTML = `<video src="${url}" controls class="max-h-[52vh] w-full rounded-xl"></video>`;
+          return;
+        }
+        if (meta.type.startsWith('audio/')) {
+          contentEl.innerHTML = `<audio src="${url}" controls class="w-full max-w-md"></audio>`;
+          return;
+        }
+        const textExts = ['.txt', '.md', '.json', '.js', '.ts', '.html', '.css', '.py', '.csv', '.xml', '.yml'];
+        if (meta.type.startsWith('text/') || textExts.some((ext) => meta.name.toLowerCase().endsWith(ext))) {
+          const text = await blob.text();
+          contentEl.innerHTML = `<pre class="w-full text-left text-xs text-[#111827] dark:text-gray-200 font-mono whitespace-pre-wrap bg-white dark:bg-[#121418] p-4 rounded-xl border border-[#E5E7EB] dark:border-[#22252C] max-h-[50vh] overflow-auto leading-relaxed">${escapeHtml(text.slice(0, 15000))}</pre>`;
+          return;
+        }
+      }
+
+      const badge = getFileBadge(meta.category, meta.name);
+      contentEl.innerHTML = `
+        <div class="text-center py-6 px-4 max-w-sm space-y-3">
+          <div class="w-12 h-12 rounded-2xl border ${badge.badgeClass} flex items-center justify-center mx-auto">
+            <i data-lucide="${badge.icon}" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-[#111827] dark:text-white break-all">${escapeHtml(meta.name)}</p>
+            <p class="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1 tabular-nums">
+              ${formatSize(meta.size)} • ${badge.ext} Package • Ready for direct download
+            </p>
+          </div>
+        </div>
+      `;
+      lucide.createIcons({ root: contentEl });
+    }
+
+    async function deleteFile(id) {
+      if (isFriendMode) return;
+      await removeBlob(id);
+      if (thumbnailUrlCache.has(id)) {
+        URL.revokeObjectURL(thumbnailUrlCache.get(id));
+        thumbnailUrlCache.delete(id);
+      }
+      files = files.filter((f) => f.id !== id);
+      persistMetadata();
+      render();
+      showToast('File removed from vault');
+    }
+
+    // Populate Grid Thumbnails asynchronously for images/videos
+    async function hydrateGridThumbnails(visibleFiles) {
+      for (const file of visibleFiles) {
+        if (file.isSimulated) continue;
+        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) continue;
+        const container = document.getElementById(`thumb_${file.id}`);
+        if (!container) continue;
+
+        let url = thumbnailUrlCache.get(file.id);
+        if (!url) {
+          const blob = await loadBlob(file.id);
+          if (!blob) continue;
+          url = URL.createObjectURL(blob);
+          thumbnailUrlCache.set(file.id, url);
+        }
+
+        if (file.type.startsWith('image/')) {
+          container.innerHTML = `<img src="${url}" alt="${escapeHtml(file.name)}" class="w-full h-full object-cover" />`;
+        } else if (file.type.startsWith('video/')) {
+          container.innerHTML = `<video src="${url}" muted class="w-full h-full object-cover"></video>`;
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Render Interface
+    // ---------------------------------------------------------
+    function render() {
+      // 1. Storage Bar
+      const used = totalUsedBytes();
+      const pct = Math.min(100, (used / MAX_BYTES) * 100);
+      document.getElementById('storageLabel').textContent = `${formatUsedGB(used)} GB of 50.00 GB used`;
+      document.getElementById('storagePercentBadge').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('storageBar').style.width = `${pct}%`;
+
+      // 2. Owner vs Friend View Toggle State
+      const btnOwner = document.getElementById('btnOwnerView');
+      const btnFriend = document.getElementById('btnFriendView');
+      const uploadSection = document.getElementById('uploadSection');
+      const friendBanner = document.getElementById('friendBanner');
+
+      if (isFriendMode) {
+        btnFriend.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white dark:bg-[#262A34] text-[#111827] dark:text-white shadow-subtle';
+        btnOwner.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white';
+        uploadSection.classList.add('hidden');
+        friendBanner.classList.remove('hidden');
+      } else {
+        btnOwner.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white dark:bg-[#262A34] text-[#111827] dark:text-white shadow-subtle';
+        btnFriend.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white';
+        uploadSection.classList.remove('hidden');
+        friendBanner.classList.add('hidden');
+      }
+
+      // 3. Filter & Search
+      const filtered = files.filter((f) => {
+        const matchCat = currentCategory === 'all' || f.category === currentCategory;
+        const matchSearch = f.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      const tableWrapper = document.getElementById('fileTableWrapper');
+      const gridWrapper = document.getElementById('fileGridWrapper');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        tableWrapper.classList.add('hidden');
+        gridWrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+
+        if (files.length === 0) {
+          document.getElementById('emptyTitle').textContent = isFriendMode
+            ? 'This vault is currently empty'
+            : 'No files in your vault yet';
+          document.getElementById('emptySubtitle').textContent = isFriendMode
+            ? 'Files uploaded by the vault owner will appear here permanently for download.'
+            : 'Drag and drop files above to store them permanently and share with your friends.';
+        } else {
+          document.getElementById('emptyTitle').textContent = 'No matching files';
+          document.getElementById('emptySubtitle').textContent = 'Try clearing your search term or switching category tabs.';
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      // 4. Render List View or Grid View
+      if (viewMode === 'list') {
+        gridWrapper.classList.add('hidden');
+        tableWrapper.classList.remove('hidden');
+
+        const rowsContainer = document.getElementById('fileRowsContainer');
+        rowsContainer.innerHTML = filtered
+          .map((file) => {
+            const badge = getFileBadge(file.category, file.name);
+            const deleteBtn = isFriendMode
+              ? ''
+              : `<button data-action="delete" data-id="${file.id}" title="Remove file" class="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>`;
+
+            return `
+              <div class="group grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center px-5 py-3.5 hover:bg-[#FAFAFA] dark:hover:bg-[#161920] transition-colors">
+                <!-- File Type Badge + Name -->
+                <div class="sm:col-span-5 flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl border ${badge.badgeClass} flex items-center justify-center shrink-0">
+                    <i data-lucide="${badge.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <button type="button" data-action="preview" data-id="${file.id}" class="text-sm font-medium text-[#111827] dark:text-white hover:text-blue-600 dark:hover:text-blue-400 truncate block text-left transition-colors" title="${escapeHtml(file.name)}">
+                      ${escapeHtml(file.name)}
+                    </button>
+                    <span class="sm:hidden text-[11px] text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
+                      ${formatSize(file.size)} • ${formatDate(file.uploadedAt)}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Size -->
+                <div class="hidden sm:block sm:col-span-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
+                  ${formatSize(file.size)}
+                </div>
+
+                <!-- Upload Date -->
+                <div class="hidden sm:block sm:col-span-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
+                  ${formatDate(file.uploadedAt)}
+                </div>
+
+                <!-- Permanent Status Pill -->
+                <div class="hidden sm:flex sm:col-span-1">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50">
+                    Permanent
+                  </span>
+                </div>
+
+                <!-- Actions -->
+                <div class="sm:col-span-2 flex items-center justify-end gap-1 pl-12 sm:pl-0">
+                  <button data-action="preview" data-id="${file.id}" title="Preview" class="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                  <button data-action="download" data-id="${file.id}" title="Download" class="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                  </button>
+                  ${deleteBtn}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        lucide.createIcons({ root: rowsContainer });
+      } else {
+        tableWrapper.classList.add('hidden');
+        gridWrapper.classList.remove('hidden');
+
+        gridWrapper.innerHTML = filtered
+          .map((file) => {
+            const badge = getFileBadge(file.category, file.name);
+            const deleteBtn = isFriendMode
+              ? ''
+              : `<button data-action="delete" data-id="${file.id}" title="Remove file" class="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>`;
+
+            return `
+              <div class="group bg-white dark:bg-[#121418] border border-[#E5E7EB] dark:border-[#22252C] hover:border-blue-400/60 dark:hover:border-blue-500/50 rounded-2xl overflow-hidden shadow-subtle flex flex-col transition-all">
+                <!-- Thumbnail / Icon Preview Area -->
+                <div id="thumb_${file.id}" data-action="preview" data-id="${file.id}" class="h-36 bg-[#FAFAFA] dark:bg-[#161920] border-b border-[#E5E7EB] dark:border-[#22252C] flex flex-col items-center justify-center cursor-pointer overflow-hidden relative">
+                  <div class="w-11 h-11 rounded-2xl border ${badge.badgeClass} flex items-center justify-center">
+                    <i data-lucide="${badge.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <span class="mt-2 text-[10px] font-semibold tracking-wider uppercase text-[#9CA3AF]">${badge.ext}</span>
+                </div>
+
+                <!-- Card Details -->
+                <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <button type="button" data-action="preview" data-id="${file.id}" class="text-sm font-medium text-[#111827] dark:text-white hover:text-blue-600 dark:hover:text-blue-400 truncate block w-full text-left transition-colors" title="${escapeHtml(file.name)}">
+                      ${escapeHtml(file.name)}
+                    </button>
+                    <div class="flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#9CA3AF] mt-1 tabular-nums">
+                      <span>${formatSize(file.size)}</span>
+                      <span>${formatDate(file.uploadedAt)}</span>
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-[#E5E7EB] dark:border-[#22252C] flex items-center justify-between">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50">
+                      Permanent
+                    </span>
+                    <div class="flex items-center gap-1">
+                      <button data-action="preview" data-id="${file.id}" title="Preview" class="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1E222B] transition-colors">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button data-action="download" data-id="${file.id}" title="Download" class="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                      </button>
+                      ${deleteBtn}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        lucide.createIcons({ root: gridWrapper });
+        hydrateGridThumbnails(filtered);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Theme & Event Listeners
+    // ---------------------------------------------------------
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function bindEvents() {
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const simWrapper = document.getElementById('simWrapper');
+      const simMenu = document.getElementById('simMenu');
+
+      // Theme Toggle
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      });
+
+      // Drag & Drop + File Browser
+      dropZone.addEventListener('click', (e) => {
+        if (!e.target.closest('#simWrapper')) {
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        processUploads(e.target.files);
+        fileInput.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('drop-zone-active');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('drop-zone-active');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer?.files?.length) {
+          processUploads(e.dataTransfer.files);
+        }
+      });
+
+      // Large File Simulator Pill Menu
+      document.getElementById('btnSimToggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        simMenu.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!simWrapper.contains(e.target)) {
+          simMenu.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.sim-item').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          simMenu.classList.add('hidden');
+          const name = btn.dataset.name;
+          const gb = parseFloat(btn.dataset.gb);
+          const type = btn.dataset.type;
+          const bytes = Math.round(gb * 1024 * 1024 * 1024);
+          const blob = new Blob([`VaultShare Permanent File: ${name} (${gb} GB)`], { type });
+          processUploads([{ name, size: bytes, type, isSimulated: true, blob }]);
+        });
+      });
+
+      // Owner / Friend Segmented Controls
+      document.getElementById('btnOwnerView').addEventListener('click', () => {
+        isFriendMode = false;
+        render();
+      });
+
+      document.getElementById('btnFriendView').addEventListener('click', () => {
+        isFriendMode = true;
+        render();
+      });
+
+      document.getElementById('btnExitFriend').addEventListener('click', () => {
+        isFriendMode = false;
+        render();
+      });
+
+      // Share Link Button
+      document.getElementById('btnShareLink').addEventListener('click', () => {
+        const shareUrl = `${window.location.href.split('?')[0]}?mode=friend`;
+        copyToClipboard(shareUrl, 'Public Friend View link copied');
+      });
+
+      // Category Filter Pills
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach((b) => {
+            b.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1A1D24] transition-all shrink-0';
+          });
+          btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-[#111827] dark:bg-white text-white dark:text-[#111827] transition-all shrink-0';
+          currentCategory = btn.dataset.cat;
+          render();
+        });
+      });
+
+      // Search Input
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        render();
+      });
+
+      // List vs Grid Toggle
+      const btnList = document.getElementById('btnListView');
+      const btnGrid = document.getElementById('btnGridView');
+
+      btnList.addEventListener('click', () => {
+        viewMode = 'list';
+        btnList.className = 'p-1.5 rounded-lg bg-white dark:bg-[#262A34] text-[#111827] dark:text-white shadow-subtle transition-all';
+        btnGrid.className = 'p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white transition-all';
+        render();
+      });
+
+      btnGrid.addEventListener('click', () => {
+        viewMode = 'grid';
+        btnGrid.className = 'p-1.5 rounded-lg bg-white dark:bg-[#262A34] text-[#111827] dark:text-white shadow-subtle transition-all';
+        btnList.className = 'p-1.5 rounded-lg text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-white transition-all';
+        render();
+      });
+
+      // Delegated File Actions (List & Grid)
+      const handleFileAction = (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+
+        if (action === 'download') triggerDownload(id);
+        if (action === 'preview') openPreview(id);
+        if (action === 'delete') deleteFile(id);
+      };
+
+      document.getElementById('fileRowsContainer').addEventListener('click', handleFileAction);
+      document.getElementById('fileGridWrapper').addEventListener('click', handleFileAction);
+
+      // Preview Modal Controls
+      const previewModal = document.getElementById('previewModal');
+      document.getElementById('btnClosePreview').addEventListener('click', () => {
+        previewModal.classList.add('hidden');
+        previewTargetFile = null;
+      });
+
+      previewModal.addEventListener('click', (e) => {
+        if (e.target === previewModal) {
+          previewModal.classList.add('hidden');
+          previewTargetFile = null;
+        }
+      });
+
+      document.getElementById('btnModalDownload').addEventListener('click', () => {
+        if (previewTargetFile) {
+          triggerDownload(previewTargetFile.id);
+        }
+      });
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      lucide.createIcons();
+      loadMetadata();
+      await seedInitialSampleFiles();
+      bindEvents();
+      render();
+    });
+  </script>
+</body>
+</html>
